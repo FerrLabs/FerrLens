@@ -1,4 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>FerrLabs/.github"]
+  "extends": ["github>FerrLabs/.github"],
+  "packageRules": [
+    {
+      "description": "@modelcontextprotocol/sdk declares cross-spawn ^7 and uses its default export, which 8.0.0 removed. Lift once the SDK accepts 8.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["pnpm-workspace.overrides"],
+      "matchPackageNames": ["cross-spawn"],
+      "allowedVersions": "<8"
+    }
+  ]
 }
