@@ -4,6 +4,12 @@ All notable changes to `ferrlens-mcp` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [10.13.14] - 2026-12-08
+
+### Bug Fixes
+
+- fix(deps): keep the cross-spawn override on the patched 7.x line (#72)
+
 ## [10.13.13] - 2026-12-04
 
 ### Bug Fixes
