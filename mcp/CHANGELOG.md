@@ -4,6 +4,12 @@ All notable changes to `ferrlens-mcp` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [10.13.15] - 2026-12-29
+
+### Bug Fixes
+
+- fix(deps): update dependency @ferrlabs/mcp-core to ^10.19.1 (#86)
+
 ## [10.13.14] - 2026-12-08
 
 ### Bug Fixes
