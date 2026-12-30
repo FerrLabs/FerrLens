@@ -1,6 +1,6 @@
 {
   "name": "@ferrlens/mcp",
-  "version": "10.13.14",
+  "version": "10.13.15",
   "description": "Model Context Protocol server for FerrLens: DNS, email, HTTP, TLS certificate and SEO checks",
   "license": "MPL-2.0",
   "type": "module",
@@ -23,7 +23,7 @@
     "model-context-protocol"
   ],
   "dependencies": {
-    "@ferrlabs/mcp-core": "^10.17.5",
+    "@ferrlabs/mcp-core": "^10.19.1",
     "zod": "^4.3.6"
   },
   "scripts": {
