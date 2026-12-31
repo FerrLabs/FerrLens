@@ -18,6 +18,18 @@ Add to your MCP client configuration (Claude Code, Cursor, etc.):
 
 The FerrLens tools are anonymous: no account, no token, no OAuth flow. The API rate limits each caller by IP.
 
+A hosted Streamable HTTP server is served at `https://mcp.ferrlens.com`:
+
+```json
+{
+  "mcpServers": {
+    "ferrlens": { "type": "http", "url": "https://mcp.ferrlens.com" }
+  }
+}
+```
+
+In HTTP mode the server forwards the `X-Real-IP` request header to the API, so the rate limit applies to each caller. A self-hosted deployment needs a reverse proxy that overwrites that header, and an API reached directly rather than through a second proxy.
+
 ## Tools
 
 Tools marked **destructive** are irreversible or high-impact. MCP clients should gate them behind a confirmation.

@@ -2,7 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { z, type ZodTypeAny } from 'zod';
 import type { McpServer } from '@ferrlabs/mcp-core';
 
-type Handler = (params: Record<string, unknown>) => Promise<{ content: { text: string }[] }>;
+type Handler = (
+  params: Record<string, unknown>,
+  extra?: { requestInfo?: { headers: Record<string, string> } },
+) => Promise<{ content: { text: string }[] }>;
 
 const handlers = new Map<string, Handler>();
 const schemas = new Map<string, Record<string, ZodTypeAny>>();
@@ -237,6 +240,19 @@ describe('ferrlens tools', () => {
     expect(headers['Authorization']).toBeUndefined();
     expect(headers['x-api-token']).toBeUndefined();
     expect(JSON.stringify(mockFetch.mock.calls[0])).not.toContain('fl_secret');
+  });
+
+  it.each([...POST_CASES, { tool: 'get_share', args: { id: 'abc' } }])(
+    '$tool passes the caller IP on, so the API limits each caller and not the server',
+    async ({ tool, args }) => {
+      await handlers.get(tool)!(args, { requestInfo: { headers: { 'x-real-ip': '203.0.113.7' } } });
+      expect(lastCall().headers['x-real-ip']).toBe('203.0.113.7');
+    },
+  );
+
+  it('sends no client IP over stdio, where there is no incoming request', async () => {
+    await handlers.get('dns_lookup')!({ domain: 'example.com' }, {});
+    expect(lastCall().headers).not.toHaveProperty('x-real-ip');
   });
 
   it('returns the API payload as tool text', async () => {

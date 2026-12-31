@@ -8,20 +8,20 @@ export function registerEmailTools(server: McpServer) {
     'check_email_auth',
     'Check the email authentication of a domain: parsed SPF and DMARC records, DKIM keys found on common selectors, a score and notes.',
     { domain },
-    ({ domain }) => lensPost('/v1/email/spf-dmarc', { domain }),
+    ({ domain }, extra) => lensPost('/v1/email/spf-dmarc', { domain }, extra),
   );
 
   server.tool(
     'check_blacklist',
     'Check an IP address, or the first address a domain resolves to, against public DNS blocklists (DNSBL).',
     { target: z.string().min(1).max(253).describe('IPv4/IPv6 address or domain name') },
-    ({ target }) => lensPost('/v1/email/blacklist', { target }),
+    ({ target }, extra) => lensPost('/v1/email/blacklist', { target }, extra),
   );
 
   server.tool(
     'verify_email',
     'Check an email address without sending mail: syntax, MX records of its domain, disposable provider and role account detection.',
     { email: z.string().min(1).max(320).describe('Email address') },
-    ({ email }) => lensPost('/v1/email/verify', { email }),
+    ({ email }, extra) => lensPost('/v1/email/verify', { email }, extra),
   );
 }
