@@ -7,6 +7,6 @@ export function registerShareTools(server: McpServer) {
     'get_share',
     'Read a published FerrLens result snapshot by its share id (the last segment of a ferrlens.com share link): tool kind, input and result.',
     { id: z.string().min(1).max(64).describe('Share id') },
-    ({ id }, extra) => lensGet(`/v1/shares/${encodeURIComponent(id)}`, extra),
+    ({ id }) => lensGet(`/v1/shares/${encodeURIComponent(id)}`),
   );
 }

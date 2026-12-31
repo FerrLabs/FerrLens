@@ -10,7 +10,7 @@ export function registerDnsTools(server: McpServer) {
     'dns_lookup',
     'Resolve the DNS records of a domain (A, AAAA, CNAME, MX, TXT, NS, SOA, SRV), grouped by type.',
     { domain },
-    ({ domain }, extra) => lensPost('/v1/dns/lookup', { domain }, extra),
+    ({ domain }) => lensPost('/v1/dns/lookup', { domain }),
   );
 
   server.tool(
@@ -20,13 +20,13 @@ export function registerDnsTools(server: McpServer) {
       domain,
       kind: z.enum(PROPAGATION_KINDS).optional().describe('Record type, defaults to A'),
     },
-    ({ domain, kind }, extra) => lensPost('/v1/dns/propagation', { domain, kind }, extra),
+    ({ domain, kind }) => lensPost('/v1/dns/propagation', { domain, kind }),
   );
 
   server.tool(
     'reverse_dns',
     'Reverse DNS (PTR) lookup for an IPv4 or IPv6 address.',
     { ip: z.string().min(1).max(64).describe('IPv4 or IPv6 address') },
-    ({ ip }, extra) => lensPost('/v1/dns/reverse', { ip }, extra),
+    ({ ip }) => lensPost('/v1/dns/reverse', { ip }),
   );
 }

@@ -14,7 +14,7 @@ export function registerSeoTools(server: McpServer) {
         .optional()
         .describe('Device profile, defaults to mobile'),
     },
-    ({ url, strategy }, extra) => lensPost('/v1/seo/check', { url, strategy }, extra),
+    ({ url, strategy }) => lensPost('/v1/seo/check', { url, strategy }),
   );
 
   server.tool(
@@ -30,15 +30,15 @@ export function registerSeoTools(server: McpServer) {
         .describe('User agent to match, defaults to *'),
       test_path: z.string().min(1).max(2048).optional().describe('Path to test, e.g. /admin'),
     },
-    ({ domain, user_agent, test_path }, extra) =>
-      lensPost('/v1/seo/robots', { domain, user_agent, test_path }, extra),
+    ({ domain, user_agent, test_path }) =>
+      lensPost('/v1/seo/robots', { domain, user_agent, test_path }),
   );
 
   server.tool(
     'check_sitemap',
     'Fetch and parse an XML sitemap or sitemap index: URL count, a sample of entries, child sitemaps and warnings.',
     { url: publicUrl.describe('Sitemap URL, e.g. https://example.com/sitemap.xml') },
-    ({ url }, extra) => lensPost('/v1/seo/sitemap', { url }, extra),
+    ({ url }) => lensPost('/v1/seo/sitemap', { url }),
   );
 
   server.tool(
@@ -61,7 +61,6 @@ export function registerSeoTools(server: McpServer) {
         .optional()
         .describe('Page budget, 10 to 500, defaults to 200'),
     },
-    ({ url, max_depth, max_pages }, extra) =>
-      lensPost('/v1/link-check', { url, max_depth, max_pages }, extra),
+    ({ url, max_depth, max_pages }) => lensPost('/v1/link-check', { url, max_depth, max_pages }),
   );
 }
