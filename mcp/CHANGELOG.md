@@ -4,6 +4,12 @@ All notable changes to `ferrlens-mcp` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [10.14.0] - 2026-12-31
+
+### Features
+
+- feat(mcp): forward the caller IP to the API from the hosted server (#87)
+
 ## [10.13.15] - 2026-12-29
 
 ### Bug Fixes
