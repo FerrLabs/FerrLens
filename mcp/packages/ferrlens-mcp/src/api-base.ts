@@ -1,11 +1,11 @@
 import { apiRequest, toToolText } from '@ferrlabs/mcp-core';
 import { callerIp } from './caller-ip.js';
 
-export const LENS_API_URL = process.env.FERRLENS_API_URL ?? 'https://api.ferrlens.com';
+const LENS_API_URL = process.env.FERRLENS_API_URL ?? 'https://api.ferrlens.com';
 
 const API_VERSION_HEADER = 'x-ferrlens-api-version';
 
-export const LENS_API_VERSION = process.env.FERRLENS_API_VERSION ?? '2026-08-04';
+const LENS_API_VERSION = process.env.FERRLENS_API_VERSION ?? '2026-08-04';
 
 interface ToolResult {
   [key: string]: unknown;
