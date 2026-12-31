@@ -1,4 +1,5 @@
 import { apiRequest, toToolText } from '@ferrlabs/mcp-core';
+import { callerIp } from './caller-ip.js';
 
 export const LENS_API_URL = process.env.FERRLENS_API_URL ?? 'https://api.ferrlens.com';
 
@@ -15,10 +16,11 @@ async function lensRequest(
   path: string,
   init: { method: 'GET' } | { method: 'POST'; body: Record<string, unknown> },
 ): Promise<ToolResult> {
+  const ip = callerIp();
   const result = await apiRequest<unknown>(path, {
     ...init,
     baseUrl: LENS_API_URL,
-    headers: { [API_VERSION_HEADER]: LENS_API_VERSION },
+    headers: { [API_VERSION_HEADER]: LENS_API_VERSION, ...(ip ? { 'x-real-ip': ip } : {}) },
   });
   return { content: [{ type: 'text', text: toToolText(result) }] };
 }

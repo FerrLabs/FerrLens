@@ -2,7 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { z, type ZodTypeAny } from 'zod';
 import type { McpServer } from '@ferrlabs/mcp-core';
 
-type Handler = (params: Record<string, unknown>) => Promise<{ content: { text: string }[] }>;
+type Handler = (
+  params: Record<string, unknown>,
+  extra?: { requestInfo?: { headers: Record<string, string> } },
+) => Promise<{ content: { text: string }[] }>;
 
 const handlers = new Map<string, Handler>();
 const schemas = new Map<string, Record<string, ZodTypeAny>>();
@@ -170,16 +173,8 @@ describe('ferrlens tools', () => {
     delete process.env.FERRLABS_API_TOKEN;
     delete process.env.FERRFLOW_API_TOKEN;
     mockFetch.mockResolvedValue(respond(200, { ok: true }));
-    const { registerDnsTools } = await import('../dns.js');
-    const { registerEmailTools } = await import('../email.js');
-    const { registerWebTools } = await import('../web.js');
-    const { registerSeoTools } = await import('../seo.js');
-    const { registerShareTools } = await import('../shares.js');
-    registerDnsTools(mockServer);
-    registerEmailTools(mockServer);
-    registerWebTools(mockServer);
-    registerSeoTools(mockServer);
-    registerShareTools(mockServer);
+    const { register } = await import('../../register.js');
+    register(mockServer);
   });
 
   afterEach(() => {
@@ -237,6 +232,35 @@ describe('ferrlens tools', () => {
     expect(headers['Authorization']).toBeUndefined();
     expect(headers['x-api-token']).toBeUndefined();
     expect(JSON.stringify(mockFetch.mock.calls[0])).not.toContain('fl_secret');
+  });
+
+  it.each([...POST_CASES, { tool: 'get_share', args: { id: 'abc' } }])(
+    '$tool passes the caller IP on, so the API limits each caller and not the server',
+    async ({ tool, args }) => {
+      await handlers.get(tool)!(args, { requestInfo: { headers: { 'x-real-ip': '203.0.113.7' } } });
+      expect(lastCall().headers['x-real-ip']).toBe('203.0.113.7');
+    },
+  );
+
+  it('keeps concurrent callers apart', async () => {
+    const from = (ip: string) => ({ requestInfo: { headers: { 'x-real-ip': ip } } });
+    await Promise.all([
+      handlers.get('dns_lookup')!({ domain: 'one.example' }, from('203.0.113.1')),
+      handlers.get('dns_lookup')!({ domain: 'two.example' }, from('203.0.113.2')),
+    ]);
+    const sent = mockFetch.mock.calls.map(([, init]) => [
+      JSON.parse(init.body).domain,
+      init.headers['x-real-ip'],
+    ]);
+    expect(sent).toEqual([
+      ['one.example', '203.0.113.1'],
+      ['two.example', '203.0.113.2'],
+    ]);
+  });
+
+  it('sends no client IP over stdio, where there is no incoming request', async () => {
+    await handlers.get('dns_lookup')!({ domain: 'example.com' }, {});
+    expect(lastCall().headers).not.toHaveProperty('x-real-ip');
   });
 
   it('returns the API payload as tool text', async () => {
